@@ -7,3 +7,7 @@ checks:
   - '!docs/**'
   - '!.claude/**'
   - '!**/*.md'
+# `long_running` is true when a change touches code the long_running tests
+# cover. The quantifier is `every`, so all paths go in one brace pattern.
+long_running:
+  - '{src/openmethane_prior/data_sources/au_shapes/**,src/openmethane_prior/lib/grid/**,scripts/add_inventory_political_mask.py,tests/integration/test_inventory_political_mask.py,tests/integration/test_au_jurisdiction_internal_waters.py,.github/ci-paths.yml,.github/workflows/ci.yaml}'

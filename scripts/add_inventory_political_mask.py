@@ -72,7 +72,7 @@ def add_inventory_political_mask(
             "grid_mapping": grid_mapping,
             "comment": (
                 "Cells with any area inside Australian land, internal waters, territorial sea "
-                "or offshore petroleum areas. Not used by the prior to allocate emissions. "
+                "or offshore petroleum areas. "
                 "See docs/inventory-political-mask.md in openmethane-prior."
             ),
             "source": (
@@ -118,12 +118,29 @@ def main(domain_file: str | None, output_file: pathlib.Path):
     config.prepare_paths()
     data_manager = DataManager.from_config(config)
 
-    # read the domain the same way the prior does, which may fetch it
-    domain_path = fetch_domain(config.domain_path, config.input_path)
-    if output_file.resolve() == domain_path.resolve():
+    # read a local domain in place: fetch_domain would reuse any cached copy
+    # with the same name, and can't link across filesystems
+    domain_path = pathlib.Path(config.domain_path)
+    if not domain_path.is_file():
+        domain_path = fetch_domain(config.domain_path, config.input_path)
+    # samefile also catches a hardlink to the domain, such as a cached input
+    if output_file.resolve() == domain_path.resolve() or (
+        output_file.exists() and output_file.samefile(domain_path)
+    ):
         raise click.BadParameter("--output must differ from the domain file")
     logger.info(f"Adding {VARIABLE_NAME} to {domain_path}")
     domain = Domain.from_file(domain_path)
+
+    # check before the slow mask build that the mask can be written in the
+    # same layout as land_mask
+    land_mask = domain.dataset.get("land_mask")
+    if land_mask is None or land_mask.dims != ("y", "x") or "grid_mapping" not in land_mask.attrs:
+        raise click.ClickException(
+            f"{domain_path} is not a CF-convention domain: expected a land_mask variable "
+            "with (y, x) dimensions and a grid_mapping attribute"
+        )
+    grid_mapping = land_mask.attrs["grid_mapping"]
+
     logger.info("Masking grid cells inside Australian jurisdiction (AMB2020 and ABS states)")
     mask = create_inventory_political_mask(
         grid=domain.grid,
@@ -137,7 +154,7 @@ def main(domain_file: str | None, output_file: pathlib.Path):
         domain_ds = add_inventory_political_mask(
             domain_ds=source_ds.load(),
             mask=mask,
-            grid_mapping=source_ds["land_mask"].attrs["grid_mapping"],
+            grid_mapping=grid_mapping,
         )
 
     logger.info(f"Writing domain to {output_file}")

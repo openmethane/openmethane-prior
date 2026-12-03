@@ -14,7 +14,7 @@ from openmethane_prior.lib.grid.geometry import grid_weights_from_linestring
 from openmethane_prior.sectors import all_sectors
 from openmethane_prior.sectors.oil_gas.emission_sources.all_sources import all_emission_sources
 
-# building the aust10km mask takes minutes, which pushes CI past its timeout
+# building the aust10km mask takes minutes
 pytestmark = pytest.mark.long_running
 
 # Pipelines which run partly outside Australian jurisdiction, and the most of
@@ -48,7 +48,8 @@ def jurisdiction_data_manager(safeguard_year_config):
     safeguard_year_config.cache_inputs()
 
 
-def test_oil_gas_sources_inside_mask(safeguard_year_config, jurisdiction_data_manager):
+def test_inventory_political_mask_aust10km(safeguard_year_config, jurisdiction_data_manager):
+    # one test builds the mask once, as each build takes several minutes
     grid = safeguard_year_config.domain().grid
     oil_gas = next(s for s in all_sectors if s.name == "oil_gas")
     sources_df = all_emission_sources(
@@ -59,6 +60,15 @@ def test_oil_gas_sources_inside_mask(safeguard_year_config, jurisdiction_data_ma
     is_pipeline = sources_df.geom_type.isin(["LineString", "MultiLineString"])
     sites_df = sources_df[~is_pipeline]
     pipelines_df = sources_df[is_pipeline]
+    places = {
+        # name: (lon, lat, expected mask value)
+        # Australian oil field on the Timor-Leste boundary
+        "Laminaria-Corallina": (126.030, -10.627, 1),
+        "North Rankin A": (116.13, -19.58, 1),  # offshore platform
+        "Saibai Island": (142.62, -9.38, 1),  # Australian island next to the PNG coast
+        "Daru": (143.21, -9.07, 0),  # Papua New Guinea
+        "Dili": (125.57, -8.56, 0),  # Timor-Leste
+    }
 
     mask = create_inventory_political_mask(
         grid=grid,
@@ -87,29 +97,7 @@ def test_oil_gas_sources_inside_mask(safeguard_year_config, jurisdiction_data_ma
     for name, weight_outside in pipelines_outside.items():
         assert weight_outside <= PIPELINES_LEAVING_JURISDICTION[name]
 
-
-def test_mask_known_places(safeguard_year_config, jurisdiction_data_manager):
-    grid = safeguard_year_config.domain().grid
-    places = {
-        # name: (lon, lat, expected mask value)
-        # Australian oil field on the Timor-Leste boundary
-        "Laminaria-Corallina": (126.030, -10.627, 1),
-        "North Rankin A": (116.13, -19.58, 1),  # offshore platform
-        "Port Phillip Bay": (144.90, -38.10, 1),  # internal waters
-        "Saibai Island": (142.62, -9.38, 1),  # Australian island next to the PNG coast
-        "Daru": (143.21, -9.07, 0),  # Papua New Guinea
-        "Dili": (125.57, -8.56, 0),  # Timor-Leste
-    }
-
-    mask = create_inventory_political_mask(
-        grid=grid,
-        states=jurisdiction_data_manager.get_asset(au_shapes_states_data_source).data,
-        territorial_sea=jurisdiction_data_manager.get_asset(
-            amb2020_territorial_sea_data_source
-        ).data,
-        offshore_areas=jurisdiction_data_manager.get_asset(amb2020_offshore_areas_data_source).data,
-    )
-
+    # known places on either side of international boundaries come out right
     actual = {}
     for name, (lon, lat, _) in places.items():
         cell_x, cell_y, in_domain = grid.lonlat_to_cell_index(lon, lat)

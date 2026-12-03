@@ -10,9 +10,12 @@ leaves out coastal cells and every offshore area, including the offshore oil
 and gas fields whose emissions are part of the national inventory. See
 [issue #225](https://github.com/openmethane/openmethane-prior/issues/225).
 
-The prior does not use `inventory_political_mask` to allocate emissions. It is
-published for downstream users who need to know which cells count as
-"Australia", such as excluding Papua New Guinea from national totals.
+The prior will use `inventory_political_mask` in place of `inventory_mask`, to
+limit inventory emissions to the cells inside the jurisdiction. See
+[issue #268](https://github.com/openmethane/openmethane-prior/issues/268) for
+the plan. The mask is also useful downstream, wherever you need to know which
+cells count as "Australia", for example to exclude Papua New Guinea from
+national totals.
 
 ## How the jurisdiction is built
 
@@ -122,8 +125,9 @@ to 2026 were included, and 2023–24 Safeguard facility links were recorded.
 `tests/integration/test_inventory_political_mask.py` repeats this check for
 the 2023–24 Safeguard year. It fails if any well or facility falls outside
 the mask, or if any pipeline other than Bayu-Undan to Darwin places length
-outside it. It's marked `long_running`, so CI skips it; run it locally with
-`uv run python -m pytest tests/integration/test_inventory_political_mask.py`.
+outside it. It's marked `long_running`, so it's skipped by default and CI only
+runs it when the code it covers changes. Run it locally with
+`uv run python -m pytest -m long_running tests/integration/test_inventory_political_mask.py`.
 
 ## Regenerating
 
