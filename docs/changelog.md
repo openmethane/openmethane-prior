@@ -19,6 +19,13 @@ of rst and use slightly different categories.
 
 <!-- towncrier release notes start -->
 
+## openmethane-prior v1.8.1 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- Fetched NOPTA offshore wells and titles from NOPTA's new GIS service, after the old service stopped responding. ([#272](https://github.com/openmethane/openmethane-prior/pull/272))
+
+
 ## openmethane-prior v1.8.0 (2026-11-26)
 
 ### 🎉 Improvements
