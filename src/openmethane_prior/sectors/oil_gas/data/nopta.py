@@ -24,7 +24,9 @@ from openmethane_prior.lib.data_manager.parsers import parse_geo
 
 from .esri_types import map_esri_date_to_str
 
-NOPTA_ARCGIS_URL = "https://arcgis.nopta.gov.au/arcgis/rest/services"
+# Service endpoints are listed at
+# https://www.nopta.gov.au/maps-and-public-data/spatial-data
+NOPTA_ARCGIS_URL = "https://gis.spatial.nopta.gov.au/gis/rest/services"
 
 offshore_area_state_mapping = {
     "Western Australia": "WA",
@@ -49,12 +51,12 @@ def map_offshore_area_to_state(offshore_area: str) -> str | None:
 
 
 def fetch_nopta_titles(data_source: ConfiguredDataSource):
-    titles_layer = restapi.MapService(url=data_source.url).layer("Titles and Permits Current")
+    titles_layer = restapi.MapService(url=data_source.url).layer("Titles and Permits")
 
     layer_features = titles_layer.query(
         # where="Type in ('Petroleum','Mineral or Coal') AND Purpose in ('Development','Appraisal', 'Exploration')",
         # descriptions of available fields
-        # https://www.nopta.gov.au/maps-and-public-data/documents/DataDescription_OffshorePetroleumWells.docx
+        # https://www.nopta.gov.au/sites/default/files/migrated/_documents/maps-and-public-data/DataDescription_OffshorePetroleumTitles.docx
         fields=[
             "OBJECTID",
             "Title",
@@ -63,19 +65,17 @@ def fetch_nopta_titles(data_source: ConfiguredDataSource):
             "ExpiryDate",
             "GrantDate",
             "LastReDate",
-            "NoOfRenews",
+            "NumberOfRenewals",
             "EndDate",
             "Status",
             "FieldName",
             "BasinName",
             "SubBasin",
             "OffShoreAr",
-            "TitleOprat",
             "TitleHold",
             "NoOfBlocks",
             "AreaKM2",
             "NEATS_Links",
-            "TITLE_NUMBER_NEATS",
         ],
         exceed_limit=True,
     )
@@ -104,24 +104,23 @@ def parse_nopta_titles(data_source: ConfiguredDataSource):
 # Locations of all offshore petroleum and gas titles (licenses) administered
 # by the National Offshore Petroleum Titles Administrator (NOPTA), via the
 # National Electronic Approvals Tracking System (NEATS).
-# Source: https://www.nopta.gov.au/maps-and-public-data/neats-info.html
+# Source: https://www.nopta.gov.au/maps-and-public-data/spatial-data
 nopta_titles_data_source = DataSource(
     name="NOPTA-titles",
     file_path="NOPTA-titles.geojson",
-    url=f"{NOPTA_ARCGIS_URL}/Public/TitlesCompany_NOPTA/MapServer",
+    url=f"{NOPTA_ARCGIS_URL}/Public/Titles_and_Permits/MapServer",
     fetch=fetch_nopta_titles,
     parse=parse_nopta_titles,
 )
 
 
 def fetch_nopta_wells(data_source: ConfiguredDataSource):
-    wells_url = NOPTA_ARCGIS_URL + "/Public/Petroleum_Wells/MapServer"
-    wells_layer = restapi.MapService(url=wells_url).layer("Petroleum Wells")
+    wells_layer = restapi.MapService(url=data_source.url).layer("Wells")
 
     layer_features = wells_layer.query(
         where="Type in ('Petroleum','Mineral or Coal') AND Purpose in ('Development','Appraisal', 'Exploration')",
         # descriptions of available fields
-        # https://www.nopta.gov.au/maps-and-public-data/documents/DataDescription_OffshorePetroleumWells.docx
+        # https://www.nopta.gov.au/sites/default/files/migrated/_documents/maps-and-public-data/DataDescription_OffshorePetroleumWells.docx
         fields=[
             "WellName",
             "OffshoreArea",
@@ -169,10 +168,11 @@ def parse_nopta_wells(data_source: ConfiguredDataSource):
 # Locations of all wells administered by the National Offshore Petroleum
 # Titles Administrator (NOPTA), via the National Offshore Petroleum Information
 # Management Systems (NOPIMS).
-# Source: https://www.nopta.gov.au/maps-and-public-data/nopims-info.html
+# Source: https://www.nopta.gov.au/maps-and-public-data/spatial-data
 nopta_wells_data_source = DataSource(
     name="NOPTA-wells",
     file_path="NOPTA-wells.geojson",
+    url=f"{NOPTA_ARCGIS_URL}/Public/Wells/MapServer",
     fetch=fetch_nopta_wells,
     parse=parse_nopta_wells,
 )
