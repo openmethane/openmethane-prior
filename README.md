@@ -102,17 +102,16 @@ we have provided a domain file for a 10km grid over Australia.
 This file will be downloaded with the other layer inputs (see [Source data](#source-data))
 using the default configuration values.
 
-A new domain can be created using one of the provided scripts:
-- `scripts/create_prior_domain.py`
-  - create a domain from WRF and MCIP files
-- `scripts/create_subset_domain.py`
-  - create a domain by subsetting an existing Open Methane domain
+New domains are created with `create-domain` from
+[Open Methane](https://github.com/openmethane/openmethane). Two scripts add the
+inventory domain's masks to an existing domain:
 - `scripts/add_inventory_mask.py`
-  - add an `inventory_mask` to an existing domain, such as one made by Open
-    Methane's `create-domain`
+  - add an `inventory_mask` to an existing domain
+- `scripts/add_inventory_political_mask.py`
+  - add an `inventory_political_mask` to an existing domain
 
-Or you can use these scripts as the basis for creating your domain from other
-sources.
+Domain files made with the `create_prior_domain.py` and
+`create_subset_domain.py` scripts of earlier releases can still be read.
 
 ### Clean outputs
 

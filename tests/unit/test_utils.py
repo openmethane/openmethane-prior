@@ -6,7 +6,6 @@ import pandas as pd
 import xarray as xr
 
 from openmethane_prior.lib.utils import (
-    bounds_from_cell_edges,
     get_command,
     get_timestamped_command,
     is_url,
@@ -52,15 +51,6 @@ def test_time_bounds():
     ]
     assert bounds[29] == [multi_date_range[-1] - datetime.timedelta(days=1), multi_date_range[-1]]
     assert bounds[30] == [multi_date_range[-1], multi_date_range[-1] + datetime.timedelta(days=1)]
-
-
-def test_bounds_from_cell_edges():
-    edges = np.arange(11)
-    bounds = bounds_from_cell_edges(edges)
-
-    assert len(bounds) == len(edges) - 1
-    assert list(bounds[0]) == [edges[0], edges[1]]
-    assert list(bounds[-1]) == [edges[-2], edges[-1]]
 
 
 def test_is_url():
