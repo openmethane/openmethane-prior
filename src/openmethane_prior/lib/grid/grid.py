@@ -101,17 +101,21 @@ class Grid:
         if self.projection.name != other.projection.name:
             return False
 
-        # lambert projections are aligned if parameters are the same, ignoring x/y offset
+        # lambert projections are aligned if parameters are the same, ignoring
+        # x/y offset. lat_0 only moves the origin along the central meridian,
+        # an offset in y, so domains centred on their own latitude, like
+        # au-test, align with a parent sharing the other parameters.
         if self.projection.name == "lcc":
+            offset_params = ("+x_0=", "+y_0=", "+lat_0=")
             self_srs_parts = [
                 part
                 for part in self.projection.srs.split(" ")
-                if not (part.startswith("+x_0") or part.startswith("+y_0"))
+                if not part.startswith(offset_params)
             ]
             other_srs_parts = [
                 part
                 for part in other.projection.srs.split(" ")
-                if not (part.startswith("+x_0") or part.startswith("+y_0"))
+                if not part.startswith(offset_params)
             ]
             return " ".join(self_srs_parts) == " ".join(other_srs_parts)
 

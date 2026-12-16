@@ -84,6 +84,14 @@ This domain input file should contain the following:
   * `domain_name` - the name of the domain of interest
   * `domain_version` - a version string for the domain, typically `v1`, `v2`, etc
   * `domain_slug` - a short, URL-safe name for the grid, often the same as `domain_name`
+  * (Optionally) `domain_format_version` - the version of the domain format.
+    The prior checks for the variables it needs rather than the version, so a
+    domain of a newer version than the prior knows is read with a warning, and
+    an older or missing version is only logged at `DEBUG`
+
+The inventory domain (`INVENTORY_DOMAIN_FILE`) must also contain
+`inventory_mask`. If it doesn't, the cached copy is most likely older than the
+published file: delete it from the inputs directory to download it again.
 
 As part of the [Open Methane](https://openmethane.org/) project,
 we have provided a domain file for a 10km grid over Australia.

@@ -118,8 +118,28 @@ qld_inventory_data_source = DataSource(
 )
 
 
+INVENTORY_DOMAIN_VARIABLES = ("inventory_mask",)
+"""Variables the prior reads from the inventory domain."""
+
+
 def parse_domain(data_source: ConfiguredDataSource) -> Domain:
-    return Domain.from_file(data_source.asset_path)
+    """Read the inventory domain, checking it has the variables the prior reads.
+
+    Raises
+    ------
+    ValueError
+        If a variable is missing, most likely because the file is an older
+        copy of the inventory domain.
+    """
+    domain = Domain.from_file(data_source.asset_path)
+    missing = [name for name in INVENTORY_DOMAIN_VARIABLES if name not in domain.dataset]
+    if missing:
+        raise ValueError(
+            f"Inventory domain {data_source.asset_path} is missing {', '.join(missing)}. "
+            f"It may be an older copy of {data_source.url}: delete it to download "
+            "the current file."
+        )
+    return domain
 
 
 inventory_domain_data_source = DataSource(

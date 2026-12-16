@@ -401,3 +401,45 @@ def test_grid_is_aligned():
     )
 
     assert test_grid_e.is_aligned(test_grid_f) == False
+
+
+def test_grid_is_aligned_lcc_different_lat_0():
+    # aust10km and au-test as written by openmethane's create-domain: each is
+    # centred on its own latitude, with a false northing putting the origin of
+    # x and y at the same point
+    aust10km_like = Grid(
+        dimensions=(454, 430),
+        origin_xy=(-2270000.0, -2165629.25),
+        cell_size=(10000.0, 10000.0),
+        proj_params="+proj=lcc +lat_0=-27.6439971923828 +lon_0=133.302001953125 "
+        "+lat_1=-15 +lat_2=-40 +x_0=0 +y_0=-15629.2744460423 +R=6370000 +units=m",
+    )
+    au_test_like = Grid(
+        dimensions=(10, 10),
+        origin_xy=(1480000.0, 314370.75),
+        cell_size=(10000.0, 10000.0),
+        proj_params="+proj=lcc +lat_0=-23.2680130004883 +lon_0=133.302001953125 "
+        "+lat_1=-15 +lat_2=-40 +x_0=0 +y_0=459821.642660508 +R=6370000 +units=m",
+    )
+
+    assert aust10km_like.is_aligned(au_test_like)
+    assert au_test_like.is_aligned(aust10km_like)
+
+
+def test_grid_is_aligned_lcc_different_lon_0():
+    lcc_params = dict(proj="lcc", lat_1=-15.0, lat_2=-40.0, lat_0=-27.5)
+    grid_a = Grid(
+        dimensions=(10, 10),
+        origin_xy=(-5, -5),
+        cell_size=(1, 1),
+        proj_params=dict(**lcc_params, lon_0=132),
+    )
+    grid_b = Grid(
+        dimensions=(10, 10),
+        origin_xy=(-5, -5),
+        cell_size=(1, 1),
+        proj_params=dict(**lcc_params, lon_0=133),
+    )
+
+    # the central meridian rotates the grid, so it isn't just an offset
+    assert not grid_a.is_aligned(grid_b)

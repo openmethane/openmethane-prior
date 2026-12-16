@@ -33,7 +33,7 @@ import pathlib
 import click
 
 from openmethane_prior.lib import logger
-from openmethane_prior.lib.grid.domain import Domain
+from openmethane_prior.lib.grid.domain import Domain, write_domain_dataset
 from openmethane_prior.lib.inventory_mask import (
     INVENTORY_MASK_VARIABLE,
     add_inventory_mask,
@@ -75,14 +75,12 @@ def main(domain_file: pathlib.Path, geotiff_file: pathlib.Path, output_file: pat
     if INVENTORY_MASK_VARIABLE in domain.dataset:
         raise click.ClickException(f"{domain_file} already has {INVENTORY_MASK_VARIABLE}")
 
-    # check before the slow mask build that the mask can be written in the
-    # same layout as land_mask
-    land_mask = domain.dataset.get("land_mask")
-    if land_mask is None or land_mask.dims != ("y", "x") or "grid_mapping" not in land_mask.attrs:
-        raise click.ClickException(
-            f"{domain_file} is not a CF-convention domain: expected a land_mask variable "
-            "with (y, x) dimensions and a grid_mapping attribute"
-        )
+    # check before the slow mask build that the mask can be written on the
+    # domain's CF grid mapping
+    try:
+        grid_mapping = domain.grid_mapping
+    except ValueError as e:
+        raise click.ClickException(f"{domain_file} is not a CF-convention domain: {e}") from e
 
     logger.info(f"Building {INVENTORY_MASK_VARIABLE} from {geotiff_file}")
     mask = inventory_mask_from_geotiff(geotiff_file, domain.grid)
@@ -99,18 +97,12 @@ def main(domain_file: pathlib.Path, geotiff_file: pathlib.Path, output_file: pat
         domain_ds = add_inventory_mask(
             domain_ds=source_ds.load(),
             mask=mask,
-            grid_mapping=land_mask.attrs["grid_mapping"],
+            grid_mapping=grid_mapping,
             source_name=geotiff_file.name,
         )
 
     logger.info(f"Writing domain to {output_file}")
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    # xarray doesn't carry over compression for variable-length strings, so
-    # cell_name would be written uncompressed and add about 3 MB to aust10km
-    encoding = {}
-    if "cell_name" in domain_ds:
-        encoding["cell_name"] = {"zlib": True, "complevel": 4, "shuffle": True}
-    domain_ds.to_netcdf(output_file, encoding=encoding)
+    write_domain_dataset(domain_ds, output_file)
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ from openmethane_prior.data_sources.au_shapes import (
 from openmethane_prior.lib import logger
 from openmethane_prior.lib.config import PriorConfig, fetch_domain
 from openmethane_prior.lib.data_manager.manager import DataManager
-from openmethane_prior.lib.grid.domain import Domain
+from openmethane_prior.lib.grid.domain import Domain, write_domain_dataset
 from openmethane_prior.lib.utils import get_timestamped_command
 
 logger = logger.get_logger(__name__)
@@ -131,15 +131,12 @@ def main(domain_file: str | None, output_file: pathlib.Path):
     logger.info(f"Adding {VARIABLE_NAME} to {domain_path}")
     domain = Domain.from_file(domain_path)
 
-    # check before the slow mask build that the mask can be written in the
-    # same layout as land_mask
-    land_mask = domain.dataset.get("land_mask")
-    if land_mask is None or land_mask.dims != ("y", "x") or "grid_mapping" not in land_mask.attrs:
-        raise click.ClickException(
-            f"{domain_path} is not a CF-convention domain: expected a land_mask variable "
-            "with (y, x) dimensions and a grid_mapping attribute"
-        )
-    grid_mapping = land_mask.attrs["grid_mapping"]
+    # check before the slow mask build that the mask can be written on the
+    # domain's CF grid mapping
+    try:
+        grid_mapping = domain.grid_mapping
+    except ValueError as e:
+        raise click.ClickException(f"{domain_path} is not a CF-convention domain: {e}") from e
 
     logger.info("Masking grid cells inside Australian jurisdiction (AMB2020 and ABS states)")
     mask = create_inventory_political_mask(
@@ -158,13 +155,7 @@ def main(domain_file: str | None, output_file: pathlib.Path):
         )
 
     logger.info(f"Writing domain to {output_file}")
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    # xarray doesn't carry over compression for variable-length strings, so
-    # cell_name would be written uncompressed and add about 3 MB to aust10km
-    encoding = {}
-    if "cell_name" in domain_ds:
-        encoding["cell_name"] = {"zlib": True, "complevel": 4, "shuffle": True}
-    domain_ds.to_netcdf(output_file, encoding=encoding)
+    write_domain_dataset(domain_ds, output_file)
 
 
 if __name__ == "__main__":
