@@ -96,6 +96,19 @@ def geotiff_file(tmp_path, grid) -> pathlib.Path:
     return path
 
 
+@pytest.fixture()
+def empty_geotiff_file(tmp_path, grid) -> pathlib.Path:
+    """A 250 m GeoTIFF over `grid` with no non-zero pixels."""
+    x = np.arange(125.0, 4000.0, 250.0)
+    y = np.arange(-3_000_000.0 + 2000.0 - 125.0, -3_000_000.0, -250.0)
+    raster = xr.DataArray(
+        np.zeros((y.size, x.size), dtype=np.uint8), coords={"y": y, "x": x}, dims=("y", "x")
+    )
+    path = tmp_path / "empty.tif"
+    raster.rio.write_crs(CRS).rio.to_raster(path)
+    return path
+
+
 def test_adds_inventory_mask(add_inventory_mask_command, domain_file, geotiff_file, tmp_path):
     output_file = tmp_path / "output" / "domain.test.nc"
 
@@ -169,3 +182,25 @@ def test_refuses_to_overwrite_the_domain(add_inventory_mask_command, domain_file
     assert result.exit_code != 0
     assert "--output must differ from --domain" in result.output
     assert domain_file.read_bytes() == original
+
+
+def test_refuses_an_empty_mask(
+    add_inventory_mask_command, domain_file, empty_geotiff_file, tmp_path
+):
+    output_file = tmp_path / "output.nc"
+
+    result = CliRunner().invoke(
+        add_inventory_mask_command,
+        [
+            "--domain",
+            str(domain_file),
+            "--inventory-geotiff",
+            str(empty_geotiff_file),
+            "--output",
+            str(output_file),
+        ],
+    )
+
+    assert result.exit_code != 0
+    assert "No cells of" in result.output
+    assert not output_file.exists()

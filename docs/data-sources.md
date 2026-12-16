@@ -58,10 +58,11 @@ anthropogenic sectors.
 Alongside the inventory data is an inventory domain, which describes the
 geographic extent where inventory emissions occur. This uses the Open Methane
 [`aust10km` domain](https://openmethane.s3.amazonaws.com/domains/aust10km/v1/domain.aust10km.nc)
-`inventory_mask` which was developed for this purpose. The mask marks the
-cells more than half covered by the 2015–16 National Land Use Map raster
-(`NLUM_ALUMV8_250m_2015_16_alb.tif`, in `s3://openmethane/prior/inputs/`), and
-is added to a domain with `scripts/add_inventory_mask.py`.
+`inventory_mask` which was developed for this purpose. It was made by
+`scripts/create_prior_domain.py` from the 2015–16 National Land Use Map raster
+([`NLUM_ALUMV8_250m_2015_16_alb.tif`](https://openmethane.s3.amazonaws.com/prior/inputs/NLUM_ALUMV8_250m_2015_16_alb.tif)),
+marking the cells more than half covered by it. `scripts/add_inventory_mask.py`
+adds a mask built the same way to an existing domain.
 
 
 ## UNFCCC CRT categories 

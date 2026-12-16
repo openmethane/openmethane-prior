@@ -85,6 +85,13 @@ def main(domain_file: pathlib.Path, geotiff_file: pathlib.Path, output_file: pat
     mask = inventory_mask_from_geotiff(geotiff_file, domain.grid)
     logger.info(f"{int(mask.sum())} of {mask.size} cells are inside the inventory's area")
 
+    # an empty mask would zero every inventory sector of a prior using this
+    # domain; it means the GeoTIFF doesn't cover the domain
+    if not mask.any():
+        raise click.ClickException(
+            f"No cells of {domain_file} are more than half covered by {geotiff_file}"
+        )
+
     with domain.dataset as source_ds:
         domain_ds = add_inventory_mask(
             domain_ds=source_ds.load(),
