@@ -157,3 +157,27 @@ def test_regrid_aligned_different_lat_0():
 
     assert result.shape == target_grid.shape
     np.testing.assert_array_equal(result, data[0:2, 2:6])
+
+
+def test_regrid_aligned_target_extends_past_source():
+    lcc_params = dict(proj="lcc", lat_1=-15.0, lat_2=-40.0, lat_0=-27.5, lon_0=132)
+    source_grid = Grid(
+        dimensions=(4, 3),
+        origin_xy=(-2000, -1000),
+        cell_size=(1000, 1000),
+        proj_params=lcc_params,
+    )
+    # one cell wider than the source on every side
+    target_grid = Grid(
+        dimensions=(6, 5),
+        origin_xy=(-3000, -2000),
+        cell_size=(1000, 1000),
+        proj_params=lcc_params,
+    )
+    data = np.arange(1, 13, dtype=np.float64).reshape(source_grid.shape)
+
+    result = regrid_aligned(data, from_grid=source_grid, to_grid=target_grid)
+
+    expected = np.zeros(target_grid.shape)
+    expected[1:4, 1:5] = data
+    np.testing.assert_array_equal(result, expected)
