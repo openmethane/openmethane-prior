@@ -89,9 +89,12 @@ This domain input file should contain the following:
     domain of a newer version than the prior knows is read with a warning, and
     an older or missing version is only logged at `DEBUG`
 
-The inventory domain (`INVENTORY_DOMAIN_FILE`) must also contain
-`inventory_mask`. If it doesn't, the cached copy is most likely older than the
-published file: delete it from the inputs directory to download it again.
+The inventory domain, the aust10km domain the prior downloads to allocate
+inventory emissions, must also contain `inventory_mask`. If it doesn't, the
+cached copy is most likely older than the published file: delete it from the
+inputs directory, and from `INPUT_CACHE` if that is set, to download it again.
+A `DOMAIN_FILE` with the same file name, `domain.aust10km.nc`, takes the
+inventory domain's place in the inputs directory, so give it another name.
 
 As part of the [Open Methane](https://openmethane.org/) project,
 we have provided a domain file for a 10km grid over Australia.

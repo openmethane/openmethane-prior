@@ -77,3 +77,13 @@ def test_log_domain_format_version_current(caplog):
     log_domain_format_version(domain_ds, "domain.nc")
 
     assert caplog.records == []
+
+
+def test_log_domain_format_version_unrecognised(caplog):
+    domain_ds = xr.Dataset(attrs={"domain_format_version": "1.1"})
+    caplog.set_level(logging.DEBUG, logger=DOMAIN_LOGGER)
+
+    log_domain_format_version(domain_ds, "domain.nc")
+
+    assert [r.levelno for r in caplog.records] == [logging.WARNING]
+    assert "unrecognised domain_format_version '1.1'" in caplog.text

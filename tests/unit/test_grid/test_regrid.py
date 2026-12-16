@@ -3,7 +3,7 @@ import pyproj
 import xarray as xr
 
 from openmethane_prior.lib.grid.grid import Grid
-from openmethane_prior.lib.grid.regrid import regrid_data
+from openmethane_prior.lib.grid.regrid import regrid_aligned, regrid_data
 
 
 def test_regrid_data_same_grid():
@@ -134,7 +134,7 @@ def test_regrid_data_aligned_offset_non_square():
     np.testing.assert_array_equal(result, data[0:2, 1:5])
 
 
-def test_regrid_data_aligned_different_lat_0():
+def test_regrid_aligned_different_lat_0():
     lcc_params = dict(proj="lcc", lat_1=-15.0, lat_2=-40.0, lon_0=132)
     source_grid = Grid(
         dimensions=(6, 4),
@@ -153,7 +153,7 @@ def test_regrid_data_aligned_different_lat_0():
     )
     data = np.arange(24, dtype=np.float64).reshape(source_grid.shape)
 
-    result = regrid_data(data, from_grid=source_grid, to_grid=target_grid)
+    result = regrid_aligned(data, from_grid=source_grid, to_grid=target_grid)
 
     assert result.shape == target_grid.shape
     np.testing.assert_array_equal(result, data[0:2, 2:6])

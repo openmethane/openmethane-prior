@@ -82,10 +82,16 @@ def log_domain_format_version(domain_ds: xr.Dataset, file_path: str | pathlib.Pa
     caused by a format change. An older or missing one is only logged for
     debugging.
     """
-    version = domain_ds.attrs.get("domain_format_version")
-    if version is None:
+    raw_version = domain_ds.attrs.get("domain_format_version")
+    if raw_version is None:
         logger.debug(f"{file_path} has no domain_format_version")
-    elif version > DOMAIN_FORMAT_VERSION:
+        return
+    try:
+        version = int(raw_version)
+    except (TypeError, ValueError):
+        logger.warning(f"{file_path} has an unrecognised domain_format_version {raw_version!r}")
+        return
+    if version > DOMAIN_FORMAT_VERSION:
         logger.warning(
             f"{file_path} has domain_format_version {version}, newer than "
             f"{DOMAIN_FORMAT_VERSION}, the newest this version of openmethane-prior knows. "

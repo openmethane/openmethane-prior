@@ -136,8 +136,9 @@ def parse_domain(data_source: ConfiguredDataSource) -> Domain:
     if missing:
         raise ValueError(
             f"Inventory domain {data_source.asset_path} is missing {', '.join(missing)}. "
-            f"It may be an older copy of {data_source.url}: delete it to download "
-            "the current file."
+            f"It may be an older copy of {data_source.url}: delete it, and any copy "
+            "under INPUT_CACHE, to download the current file. If DOMAIN_FILE has the "
+            "same file name, it takes the inventory domain's place: rename it."
         )
     return domain
 
