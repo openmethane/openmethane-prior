@@ -411,3 +411,26 @@ def test_fetch_domain_finds_a_file_name_in_input_path(input_path, mock_retrieve,
 
     mock_retrieve.assert_not_called()
     assert result == input_path / "domain.nc"
+
+
+def test_fetch_domain_refuses_a_missing_path(input_path, mock_retrieve):
+    """A local path that doesn't exist isn't replaced by a file of the same name in input_path."""
+    (input_path / "domain.nc").write_text("earlier content")
+    missing = input_path.parent / "source" / "domain.nc"
+
+    with pytest.raises(FileNotFoundError, match="doesn't exist"):
+        fetch_domain(str(missing), input_path)
+
+    mock_retrieve.assert_not_called()
+
+
+def test_fetch_domain_refuses_a_file_name_not_in_input_path(input_path, mock_retrieve, monkeypatch):
+    """A file name that is neither local nor in input_path isn't treated as a URL."""
+    working_dir = input_path.parent / "elsewhere"
+    working_dir.mkdir()
+    monkeypatch.chdir(working_dir)
+
+    with pytest.raises(FileNotFoundError, match="isn't in"):
+        fetch_domain("domain.nc", input_path)
+
+    mock_retrieve.assert_not_called()
