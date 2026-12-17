@@ -109,7 +109,10 @@ def empty_geotiff_file(tmp_path, grid) -> pathlib.Path:
     return path
 
 
-def test_adds_inventory_mask(add_inventory_mask_command, domain_file, geotiff_file, tmp_path):
+def test_adds_inventory_mask(
+    add_inventory_mask_command, domain_file, geotiff_file, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("OPENMETHANE_PRIOR_VERSION", "v9.9.9")
     output_file = tmp_path / "output" / "domain.test.nc"
 
     result = CliRunner().invoke(
@@ -133,6 +136,8 @@ def test_adds_inventory_mask(add_inventory_mask_command, domain_file, geotiff_fi
         xr.testing.assert_identical(output_ds["land_mask"], domain_ds["land_mask"])
         xr.testing.assert_identical(output_ds["cell_name"], domain_ds["cell_name"])
         assert output_ds.attrs["history"].endswith("\ncreated for a test")
+        assert output_ds.attrs["openmethane_prior_version"] == "v9.9.9"
+        assert output_ds["inventory_mask"].attrs["openmethane_prior_version"] == "v9.9.9"
     with netCDF4.Dataset(output_file) as output_nc:
         assert output_nc["cell_name"].filters()["zlib"]
 

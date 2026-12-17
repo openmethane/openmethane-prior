@@ -107,6 +107,16 @@ def test_add_inventory_mask_adds_the_variable(domain_ds):
     assert "area.tif" in result["inventory_mask"].attrs["comment"]
 
 
+def test_add_inventory_mask_records_the_prior_version(domain_ds, monkeypatch):
+    monkeypatch.setenv("OPENMETHANE_PRIOR_VERSION", "v9.9.9")
+
+    result = add_inventory_mask(
+        domain_ds, np.zeros((2, 3)), grid_mapping="lambert_conformal", source_name="area.tif"
+    )
+
+    assert result["inventory_mask"].attrs["openmethane_prior_version"] == "v9.9.9"
+
+
 def test_add_inventory_mask_prepends_history(domain_ds):
     assert domain_ds.attrs["history"] == "earlier command"
 
