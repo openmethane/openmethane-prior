@@ -3,6 +3,7 @@ import datetime
 import os
 import pathlib
 import shutil
+import urllib.parse
 import urllib.request
 from functools import cache
 from typing import Literal, Self
@@ -34,8 +35,9 @@ class PriorConfig:
     """Configuration used to describe the prior data sources and the output directories."""
 
     domain_path: pathlib.Path | str
-    """URL or file path to the domain of interest. Relative paths
-    will be interpreted relative to input_path"""
+    """URL or file path to the domain of interest. A file path is read where
+    it is. A file name that isn't in the working directory is looked for in
+    input_path"""
 
     start_date: datetime.datetime
     """Start of the period over which emissions should be estimated."""
@@ -227,16 +229,36 @@ def fetch_domain(
     path_or_url: pathlib.Path | str,
     input_path: pathlib.Path,
 ) -> pathlib.Path:
-    domain_path = input_path / os.path.basename(str(path_or_url))
+    """Return the path of the domain file to read.
+
+    A local file is read where it is, so every part of a run reads the same
+    domain. A URL is downloaded into `input_path` once, under its file name,
+    and a bare file name that isn't a local file is looked for there.
+
+    Raises
+    ------
+    FileNotFoundError
+        If `path_or_url` is a local path that doesn't exist, or a file name
+        that isn't in `input_path`.
+    """
+    as_path = pathlib.Path(path_or_url)
+    if as_path.is_file():
+        return as_path
+
+    name = os.path.basename(str(path_or_url))
+    is_url = bool(urllib.parse.urlparse(str(path_or_url)).scheme)
+    # a missing path mustn't fall back to an older file of the same name
+    if not is_url and str(path_or_url) != name:
+        raise FileNotFoundError(f"Domain file {path_or_url} doesn't exist")
+
+    domain_path = input_path / name
     if not os.path.exists(domain_path):
-        as_path = pathlib.Path(path_or_url)
-        if as_path.is_file():
-            domain_path.hardlink_to(as_path)
-        else:
-            save_path, response = urllib.request.urlretrieve(
-                url=str(path_or_url),
-                filename=domain_path,
-            )
+        if not is_url:
+            raise FileNotFoundError(f"Domain file {name} isn't in {input_path}")
+        save_path, response = urllib.request.urlretrieve(
+            url=str(path_or_url),
+            filename=domain_path,
+        )
     return domain_path
 
 
