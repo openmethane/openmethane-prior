@@ -19,6 +19,26 @@ of rst and use slightly different categories.
 
 <!-- towncrier release notes start -->
 
+## openmethane-prior v1.9.0 (2026-12-17)
+
+### ⚠️ Breaking Changes
+
+- Removed `scripts/create_prior_domain.py` and `scripts/create_subset_domain.py`. New domains are created with Open Methane's `create-domain`; domain files made with these scripts can still be read, and the scripts remain available in earlier releases. ([#273](https://github.com/openmethane/openmethane-prior/pull/273))
+
+### 🆕 Features
+
+- Added `scripts/add_inventory_political_mask.py`, which adds an `inventory_political_mask` variable to a domain file. It marks every cell with any area inside the Australian jurisdiction covered by the national inventory, including internal waters, territorial sea and offshore petroleum areas. See [docs/inventory-political-mask.md](inventory-political-mask.md). ([#227](https://github.com/openmethane/openmethane-prior/pull/227))
+- Added `scripts/add_inventory_mask.py`, which adds an `inventory_mask` to an existing domain file, such as one made by Open Methane's `create-domain`. The mask marks the cells more than half covered by non-zero pixels of a GeoTIFF of the inventory's area, such as the 2020–21 Land Use of Australia raster.
+
+  Note: built from the 2020–21 raster, the mask differs from the previous `inventory_mask` on the aust10km domain in 83 cells, almost all on the coast. It leaves out 82 of the previous mask's 74,459 cells and adds 1. ([#271](https://github.com/openmethane/openmethane-prior/pull/271))
+
+### 🎉 Improvements
+
+- Added support for domain files in Open Methane's new domain format (`domain_format_version` 1), as made by `create-domain`, alongside older domain files. The prior checked for the variables it needed rather than the format version: a version newer than it knew was logged as a warning, and an older or missing one at `DEBUG`. An inventory domain missing `inventory_mask` gave an error asking for the cached copy to be deleted, so the current file was downloaded.
+
+  Lambert conformal grids which differed only in their latitude of origin, such as au-test and aust10km, were regridded with the faster aligned method. This applied to the published au-test as well as to new-format domains, and gave the same cells as before. ([#273](https://github.com/openmethane/openmethane-prior/pull/273))
+
+
 ## openmethane-prior v1.8.1 (2026-12-16)
 
 ### 🐛 Bug Fixes
