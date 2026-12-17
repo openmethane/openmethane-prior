@@ -72,6 +72,12 @@ Integration tests exercise the full pipeline with real (cached) data. Use
 should download DataSource assets from the internet, `input_files` should be
 omitted.
 
+Mark tests which take several minutes with `@pytest.mark.long_running`.
+pytest deselects them by default (see `addopts` in `pyproject.toml`); run them
+with `uv run python -m pytest -m long_running`. CI runs them in a separate job,
+only when a change touches a path in the `long_running` filter in
+`.github/ci-paths.yml`, so add a new long_running test's paths there.
+
 Unit tests should avoid calling methods which read from the filesystem, and
 should construct example data to pass to methods.
 

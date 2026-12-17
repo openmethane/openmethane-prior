@@ -71,6 +71,7 @@ jobs:
       # anything other than a pull request or a push to main (tags, manual
       # runs) skips the filter, and so always runs everything
       checks: ${{ steps.filter.outputs.checks || 'true' }}
+      long_running: ${{ steps.filter.outputs.long_running || 'true' }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -136,6 +137,41 @@ jobs:
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_ADS_KEY }}
           CDSAPI_URL: https://ads.atmosphere.copernicus.eu/api
+
+  # long_running tests take minutes and cover code which rarely changes, so
+  # they run only when that code (or this workflow) changes
+  long-running-tests:
+    needs: [changes, input-updates]
+    if: needs.changes.outputs.long_running == 'true'
+    timeout-minutes: 30
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: ".python-version"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install the project
+        run: |
+          uv sync --locked --all-extras --dev
+      # restore only: the tests job saves the cache, and two jobs saving the
+      # same key would race
+      - name: Restore test data
+        if: github.event_name != 'pull_request' || needs.input-updates.outputs.labelled != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/.cache
+          key: test-data-cache
+      - name: Run long_running tests
+        run: |
+          uv run python -m pytest -r a -v tests -m long_running
+        env:
+          INPUT_CACHE: data/.cache
 
   # formatting is cheap to check and has no dependency on the test data, so it
   # runs on every change; the ruff version comes from uv.lock, matching

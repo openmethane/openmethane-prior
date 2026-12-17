@@ -63,6 +63,12 @@ geographic extent where inventory emissions occur. This uses the Open Methane
 [Land Use of Australia](#Land-Use-of-Australia) 2020–21 raster, marking the
 cells more than half covered by land-use data.
 
+Because `inventory_mask` is derived from the National Land Use Map, it only
+covers land: it describes where land-based proxies may place emissions, not the
+full jurisdiction of the inventory. The `inventory_political_mask` variable
+describes that jurisdiction, including offshore petroleum areas; see
+[inventory-political-mask.md](inventory-political-mask.md).
+
 
 ## UNFCCC CRT categories 
 
