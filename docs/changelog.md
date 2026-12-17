@@ -19,6 +19,17 @@ of rst and use slightly different categories.
 
 <!-- towncrier release notes start -->
 
+## openmethane-prior v1.9.1 (2026-12-17)
+
+### 🎉 Improvements
+
+- Domain files written by the prior's scripts now record the prior's version in an `openmethane_prior_version` attribute, and `inventory_mask` and `inventory_political_mask` each record the version that added them. ([#276](https://github.com/openmethane/openmethane-prior/pull/276))
+
+### 🐛 Bug Fixes
+
+- Fixed a local `DOMAIN_FILE` being replaced by an older file of the same name in the inputs directory. A local domain is now read where it is, by every part of a run, and is no longer hard linked into the inputs directory, which also failed when the two were on different filesystems, such as two Docker mounts. A `DOMAIN_FILE` path that doesn't exist now stops the run instead of falling back to a file of the same name in the inputs directory. A `DOMAIN_FILE` URL is still downloaded to the inputs directory once, and reused after that. ([#275](https://github.com/openmethane/openmethane-prior/pull/275))
+
+
 ## openmethane-prior v1.9.0 (2026-12-17)
 
 ### ⚠️ Breaking Changes

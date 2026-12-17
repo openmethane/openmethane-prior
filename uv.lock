@@ -1211,7 +1211,7 @@ wheels = [
 
 [[package]]
 name = "openmethane-prior"
-version = "1.9.1.dev1"
+version = "1.9.1"
 source = { editable = "." }
 default-groups = ["dev", "notebooks", "tests"]
 dependencies = [
