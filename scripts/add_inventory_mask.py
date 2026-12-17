@@ -25,7 +25,7 @@ half covered by non-zero pixels of a GeoTIFF of the inventory's area. The
 aust10km inventory domain's mask is built from the 2020-21 Land Use of
 Australia raster, NLUM_v7_250_ALUMV8_2020_21_alb.tif, which the prior's
 landuse-map DataSource downloads. The prior reads the mask only from the
-inventory domain (INVENTORY_DOMAIN_FILE).
+inventory domain, which the AU-inventory-domain DataSource downloads.
 """
 
 import pathlib
