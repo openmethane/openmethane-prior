@@ -23,7 +23,7 @@ import pyproj
 import xarray as xr
 
 from openmethane_prior.lib import logger
-from openmethane_prior.lib.utils import list_cf_grid_mappings
+from openmethane_prior.lib.utils import get_version, list_cf_grid_mappings
 
 from .create_grid import create_grid_from_dataset
 from .grid import Grid
@@ -107,9 +107,15 @@ def log_domain_format_version(domain_ds: xr.Dataset, file_path: str | pathlib.Pa
 def write_domain_dataset(domain_ds: xr.Dataset, file_path: pathlib.Path) -> None:
     """Write a domain dataset to NetCDF, creating the parent directory.
 
+    Records the prior's version as `openmethane_prior_version`. `domain_ds`
+    isn't modified.
+
     xarray doesn't carry over compression for variable-length strings, so
     cell_name would be written uncompressed, adding about 3 MB to aust10km.
     """
+    domain_ds = domain_ds.copy()
+    domain_ds.attrs["openmethane_prior_version"] = get_version()
+
     file_path.parent.mkdir(parents=True, exist_ok=True)
     encoding = {}
     if "cell_name" in domain_ds:

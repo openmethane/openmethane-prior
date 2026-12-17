@@ -45,7 +45,7 @@ from openmethane_prior.lib import logger
 from openmethane_prior.lib.config import PriorConfig, fetch_domain
 from openmethane_prior.lib.data_manager.manager import DataManager
 from openmethane_prior.lib.grid.domain import write_domain_dataset
-from openmethane_prior.lib.utils import get_timestamped_command
+from openmethane_prior.lib.utils import get_timestamped_command, get_version
 
 logger = logger.get_logger(__name__)
 
@@ -79,6 +79,7 @@ def add_inventory_political_mask(
                 "Geoscience Australia Australian Maritime Boundaries 2020 (AMB2020), CC BY 4.0; "
                 "ABS ASGS Edition 3 State and Territory boundaries 2021, CC BY 4.0"
             ),
+            "openmethane_prior_version": get_version(),
         },
     )
     history = domain_ds.attrs.get("history", "")

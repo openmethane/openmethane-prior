@@ -26,7 +26,7 @@ import xarray as xr
 
 from openmethane_prior.lib.grid.grid import Grid
 from openmethane_prior.lib.raster import remap_raster
-from openmethane_prior.lib.utils import get_timestamped_command
+from openmethane_prior.lib.utils import get_timestamped_command, get_version
 
 INVENTORY_MASK_VARIABLE = "inventory_mask"
 
@@ -107,6 +107,7 @@ def add_inventory_mask(
             "long_name": "mask for inventories over domain",
             "grid_mapping": grid_mapping,
             "comment": f"1 where more than half the cell is non-zero in {source_name}",
+            "openmethane_prior_version": get_version(),
         },
     )
     history = domain_ds.attrs.get("history", "")

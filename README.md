@@ -84,6 +84,9 @@ This domain input file should contain the following:
   * `domain_name` - the name of the domain of interest
   * `domain_version` - a version string for the domain, typically `v1`, `v2`, etc
   * `domain_slug` - a short, URL-safe name for the grid, often the same as `domain_name`
+  * (Optionally) `openmethane_prior_version` - the version of the prior that
+    last wrote the domain. Each inventory mask records the version that added
+    it in an attribute of the same name
   * (Optionally) `domain_format_version` - the version of the domain format.
     The prior checks for the variables it needs rather than the version, so a
     domain of a newer version than the prior knows is read with a warning, and
