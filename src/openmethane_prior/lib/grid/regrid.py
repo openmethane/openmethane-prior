@@ -90,7 +90,14 @@ def regrid_aligned(
     source_x_indices = np.digitize(to_grid_x_transformed, from_grid.cell_bounds_x()) - 1
     source_y_indices = np.digitize(to_grid_y_transformed, from_grid.cell_bounds_y()) - 1
     xmesh, ymesh = np.meshgrid(source_x_indices, source_y_indices)
-    return data_np[ymesh, xmesh]
+
+    # target cells outside the source grid are 0, as in regrid_any. Without
+    # this, cells past the far edges raise IndexError, and cells before the
+    # first edge get index -1 and take values from the opposite edge.
+    inside = from_grid.valid_cell_coords(xmesh, ymesh)
+    regridded = np.zeros(to_grid.shape, dtype=data_np.dtype)
+    regridded[inside] = data_np[ymesh[inside], xmesh[inside]]
+    return regridded
 
 
 def regrid_any(

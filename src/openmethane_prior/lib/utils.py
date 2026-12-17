@@ -110,17 +110,6 @@ def time_bounds(
     return bounds
 
 
-def bounds_from_cell_edges(cell_edges: xr.DataArray) -> np.array:
-    """
-    Convert an array with [n+1] elements representing the edge coordinates of
-    grid cells, to an array of [n][2] elements where each entry contains the
-    lower and upper edge of the grid cell at position n.
-    """
-    lower_bounds = cell_edges[:-1]
-    upper_bounds = cell_edges[1:]
-    return np.column_stack([lower_bounds, upper_bounds])
-
-
 def list_cf_grid_mappings(
     ds: xr.Dataset,
 ) -> list[str]:
