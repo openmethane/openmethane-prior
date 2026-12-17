@@ -93,6 +93,9 @@ A new domain can be created using one of the provided scripts:
   - create a domain from WRF and MCIP files
 - `scripts/create_subset_domain.py`
   - create a domain by subsetting an existing Open Methane domain
+- `scripts/add_inventory_mask.py`
+  - add an `inventory_mask` to an existing domain, such as one made by Open
+    Methane's `create-domain`
 
 Or you can use these scripts as the basis for creating your domain from other
 sources.

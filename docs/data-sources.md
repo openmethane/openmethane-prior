@@ -59,6 +59,9 @@ Alongside the inventory data is an inventory domain, which describes the
 geographic extent where inventory emissions occur. This uses the Open Methane
 [`aust10km` domain](https://openmethane.s3.amazonaws.com/domains/aust10km/v1/domain.aust10km.nc)
 `inventory_mask` which was developed for this purpose.
+`scripts/add_inventory_mask.py` builds the mask from the
+[Land Use of Australia](#Land-Use-of-Australia) 2020–21 raster, marking the
+cells more than half covered by land-use data.
 
 
 ## UNFCCC CRT categories 
