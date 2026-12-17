@@ -227,16 +227,22 @@ def fetch_domain(
     path_or_url: pathlib.Path | str,
     input_path: pathlib.Path,
 ) -> pathlib.Path:
+    """Return the path of the domain file to read.
+
+    A local file is read where it is, so every part of a run reads the same
+    domain. Anything else is a file in `input_path` with the same name, which
+    is downloaded from `path_or_url` if it isn't there yet.
+    """
+    as_path = pathlib.Path(path_or_url)
+    if as_path.is_file():
+        return as_path
+
     domain_path = input_path / os.path.basename(str(path_or_url))
     if not os.path.exists(domain_path):
-        as_path = pathlib.Path(path_or_url)
-        if as_path.is_file():
-            domain_path.hardlink_to(as_path)
-        else:
-            save_path, response = urllib.request.urlretrieve(
-                url=str(path_or_url),
-                filename=domain_path,
-            )
+        save_path, response = urllib.request.urlretrieve(
+            url=str(path_or_url),
+            filename=domain_path,
+        )
     return domain_path
 
 

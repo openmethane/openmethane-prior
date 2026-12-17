@@ -373,8 +373,8 @@ def test_fetch_domain_uses_basename_of_url(input_path, mock_retrieve):
     mock_retrieve.assert_called_once_with(url=url, filename=expected_dest)
 
 
-def test_fetch_domain_hardlinks_local_file(input_path, mock_retrieve):
-    """Creates a hard link in input_path when given a path to an existing local file."""
+def test_fetch_domain_reads_local_file_in_place(input_path, mock_retrieve):
+    """Returns a local file's own path, without putting anything in input_path."""
     source = input_path.parent / "source" / "domain.nc"
     source.parent.mkdir()
     source.write_text("domain content")
@@ -382,22 +382,32 @@ def test_fetch_domain_hardlinks_local_file(input_path, mock_retrieve):
     result = fetch_domain(str(source), input_path)
 
     mock_retrieve.assert_not_called()
-    assert result == input_path / "domain.nc"
-    assert result.exists()
-    assert result.read_text() == "domain content"
+    assert result == source
+    assert list(input_path.iterdir()) == []
 
 
-def test_fetch_domain_skips_hardlink_when_dest_exists(input_path, mocker, mock_retrieve):
-    """Does not create a hard link when the destination already exists."""
+def test_fetch_domain_reads_local_file_over_a_cached_copy(input_path, mock_retrieve):
+    """A file of the same name in input_path, such as one from an earlier run, isn't used."""
     source = input_path.parent / "source" / "domain.nc"
     source.parent.mkdir()
     source.write_text("source content")
+    (input_path / "domain.nc").write_text("earlier content")
 
-    existing = input_path / "domain.nc"
-    existing.write_text("existing content")
-
-    mock_hardlink = mocker.patch.object(pathlib.Path, "hardlink_to")
     result = fetch_domain(str(source), input_path)
 
-    mock_hardlink.assert_not_called()
-    assert result.read_text() == "existing content"
+    mock_retrieve.assert_not_called()
+    assert result == source
+    assert result.read_text() == "source content"
+
+
+def test_fetch_domain_finds_a_file_name_in_input_path(input_path, mock_retrieve, monkeypatch):
+    """A name that isn't a local file is looked for in input_path."""
+    working_dir = input_path.parent / "elsewhere"
+    working_dir.mkdir()
+    monkeypatch.chdir(working_dir)
+    (input_path / "domain.nc").write_text("domain content")
+
+    result = fetch_domain("domain.nc", input_path)
+
+    mock_retrieve.assert_not_called()
+    assert result == input_path / "domain.nc"

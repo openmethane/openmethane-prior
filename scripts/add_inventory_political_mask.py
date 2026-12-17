@@ -44,7 +44,7 @@ from openmethane_prior.data_sources.au_shapes import (
 from openmethane_prior.lib import logger
 from openmethane_prior.lib.config import PriorConfig, fetch_domain
 from openmethane_prior.lib.data_manager.manager import DataManager
-from openmethane_prior.lib.grid.domain import Domain, write_domain_dataset
+from openmethane_prior.lib.grid.domain import write_domain_dataset
 from openmethane_prior.lib.utils import get_timestamped_command
 
 logger = logger.get_logger(__name__)
@@ -118,18 +118,15 @@ def main(domain_file: str | None, output_file: pathlib.Path):
     config.prepare_paths()
     data_manager = DataManager.from_config(config)
 
-    # read a local domain in place: fetch_domain would reuse any cached copy
-    # with the same name, and can't link across filesystems
-    domain_path = pathlib.Path(config.domain_path)
-    if not domain_path.is_file():
-        domain_path = fetch_domain(config.domain_path, config.input_path)
-    # samefile also catches a hardlink to the domain, such as a cached input
+    # the domain the data sources reproject their shapes to
+    domain_path = fetch_domain(config.domain_path, config.input_path)
+    # samefile also catches a hard link to the domain
     if output_file.resolve() == domain_path.resolve() or (
         output_file.exists() and output_file.samefile(domain_path)
     ):
         raise click.BadParameter("--output must differ from the domain file")
     logger.info(f"Adding {VARIABLE_NAME} to {domain_path}")
-    domain = Domain.from_file(domain_path)
+    domain = config.domain()
 
     # check before the slow mask build that the mask can be written on the
     # domain's CF grid mapping
