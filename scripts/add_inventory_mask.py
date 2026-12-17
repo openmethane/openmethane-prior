@@ -22,7 +22,10 @@ Add an `inventory_mask` variable to an existing domain file.
 
 The mask marks the grid cells the national inventory covers: those more than
 half covered by non-zero pixels of a GeoTIFF of the inventory's area. The
-prior reads it only from the inventory domain (INVENTORY_DOMAIN_FILE).
+aust10km inventory domain's mask is built from the 2020-21 Land Use of
+Australia raster, NLUM_v7_250_ALUMV8_2020_21_alb.tif, which the prior's
+landuse-map DataSource downloads. The prior reads the mask only from the
+inventory domain (INVENTORY_DOMAIN_FILE).
 """
 
 import pathlib

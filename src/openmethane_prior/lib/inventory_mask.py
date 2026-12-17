@@ -44,7 +44,7 @@ def majority_mask(raster: xr.DataArray, grid: Grid, input_crs: pyproj.CRS) -> np
     ----------
     raster
         A 2D raster with ``x`` and ``y`` coordinates in ``input_crs``. Any
-        non-zero value, including a nodata value, counts as covered.
+        non-zero value counts as covered.
     grid
         The grid to build the mask on
     input_crs
@@ -74,7 +74,7 @@ def inventory_mask_from_geotiff(geotiff_file: pathlib.Path, grid: Grid) -> np.nd
     Non-zero pixels are inside the area; see `majority_mask`.
     """
     # not masked: masking converts to float, which a continental raster can't
-    # afford, and nodata pixels must count as covered to match published masks
+    # afford. A nodata value other than 0 would count as covered
     raster = rxr.open_rasterio(geotiff_file).squeeze("band", drop=True)
     return majority_mask(raster, grid, input_crs=raster.rio.crs)
 
